@@ -166,3 +166,29 @@ export async function fetchDynamicZikrHadiths() {
 
   return bukhariInvocations.slice(0, 30).map((h) => formatItem(h, 'Sahih al-Bukhari', 'invocations'));
 }
+
+/**
+ * Fetches a truly random Hadith from any of the 7 classical collections.
+ */
+export async function fetchRandomHadith() {
+  const randomBook = HADITH_COLLECTIONS[Math.floor(Math.random() * HADITH_COLLECTIONS.length)];
+  const sections = await fetchBookSections(randomBook);
+  if (!sections.length) return null;
+  const randomSec = sections[Math.floor(Math.random() * sections.length)];
+  const hadiths = await fetchSectionHadiths(randomBook, randomSec.id);
+  if (!hadiths.length) return null;
+  const h = hadiths[Math.floor(Math.random() * hadiths.length)];
+  return {
+    id: `${randomBook.id}-${h.hadithnumber}`,
+    category: 'random-hadith',
+    title: `${randomBook.name} #${h.hadithnumber}`,
+    timeOfDay: 'any',
+    arabic: h.arabic,
+    transliteration: '',
+    translation: h.text,
+    source: `${randomBook.name} ${h.hadithnumber}`,
+    narrator: randomSec.title,
+    grade: h.grades?.[0]?.grade || (randomBook.id === 'bukhari' || randomBook.id === 'muslim' ? 'Sahih' : 'Authentic'),
+    repeat: 1,
+  };
+}

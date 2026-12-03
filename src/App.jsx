@@ -6,7 +6,7 @@ import {
   Bookmark, BookmarkCheck, X
 } from 'lucide-react';
 import { CATEGORIES, AZKAR_DATA } from './data/azkar';
-import { fetchDynamicZikrHadiths } from './services/hadithApi';
+import { fetchDynamicZikrHadiths, fetchRandomHadith } from './services/hadithApi';
 import HadithCollections from './components/HadithCollections';
 import SettingsView from './components/SettingsView';
 
@@ -81,6 +81,21 @@ export default function App() {
   const [revealedWords, setRevealedWords] = useState({});
   const [widgetFlip, setWidgetFlip] = useState(false);
   const [widgetIndex, setWidgetIndex] = useState(0);
+  const [randomWidgetHadith, setRandomWidgetHadith] = useState(null);
+  const [loadingRandomWidget, setLoadingRandomWidget] = useState(false);
+
+  const loadRandomWidgetHadith = async () => {
+    setLoadingRandomWidget(true);
+    try {
+      const item = await fetchRandomHadith();
+      if (item) setRandomWidgetHadith(item);
+      else setWidgetIndex(i => i + 1);
+    } catch {
+      setWidgetIndex(i => i + 1);
+    } finally {
+      setLoadingRandomWidget(false);
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem('daily_zikr_settings', JSON.stringify(settings));
@@ -109,7 +124,25 @@ export default function App() {
       }
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    const CapApp = window.Capacitor?.Plugins?.App;
+    let capListener;
+    if (CapApp) {
+      capListener = CapApp.addListener('backButton', ({ canGoBack }) => {
+        if (canGoBack) {
+          window.history.back();
+        } else if (activeTab !== 'zikr' || activeZikrModal) {
+          onPopState();
+        } else {
+          CapApp.exitApp();
+        }
+      });
+    }
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      if (capListener && typeof capListener.then === 'function') {
+        capListener.then(h => h.remove()).catch(() => {});
+      }
+    };
   }, [activeZikrModal, activeTab]);
 
   const openZikrModal = (item) => {
@@ -164,7 +197,7 @@ export default function App() {
     return timeMatched.length > 0 ? timeMatched : pool;
   }, [allAzkar, masteryMap, timeOfDay]);
 
-  const currentWidgetZikr = widgetPool[widgetIndex % widgetPool.length] || allAzkar[0];
+  const currentWidgetZikr = randomWidgetHadith || widgetPool[widgetIndex % widgetPool.length] || allAzkar[0];
 
   const filteredAzkar = useMemo(() => {
     return allAzkar.filter(item => {
@@ -464,11 +497,15 @@ export default function App() {
                     </span>
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
-                        onClick={() => setWidgetIndex(i => i + 1)}
-                        title="Next Zikr"
+                        onClick={loadRandomWidgetHadith}
+                        title="Random Hadith from All Collections"
                         className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
                       >
-                        <Shuffle className="w-4 h-4" />
+                        {loadingRandomWidget ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Shuffle className="w-4 h-4" />
+                        )}
                       </button>
                       <button
                         onClick={() => cycleMastery(currentWidgetZikr.id)}
