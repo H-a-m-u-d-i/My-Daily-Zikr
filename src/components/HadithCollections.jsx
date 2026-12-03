@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Book, ChevronLeft, ChevronRight, Search, Loader2, AlertCircle, Bookmark, BookmarkCheck, X
 } from 'lucide-react';
@@ -17,6 +17,11 @@ export default function HadithCollections({ savedHadiths = [], onToggleSaveHadit
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [filterText, setFilterText] = useState('');
+
+  useEffect(() => {
+    document.body.style.overflow = activeHadith ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [activeHadith]);
 
   const handleSelectBook = async (book) => {
     window.scrollTo({ top: 0, behavior: 'instant' });

@@ -94,6 +94,12 @@ export default function App() {
     localStorage.setItem('daily_zikr_saved_hadiths', JSON.stringify(savedHadiths));
   }, [savedHadiths]);
 
+  // Lock background scroll when modal is open
+  useEffect(() => {
+    document.body.style.overflow = activeZikrModal ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [activeZikrModal]);
+
   useEffect(() => {
     let mounted = true;
     setLoadingDynamic(true);
@@ -401,22 +407,9 @@ export default function App() {
           />
         ) : (
           <>
-            {/* Flat Samsung One UI Widget Preview */}
+            {/* Flat Samsung One UI Widget Card (No Preview Title) */}
             {currentWidgetZikr && (
-              <section aria-label="Home Screen Widget Preview">
-                <div className="flex items-center justify-between mb-2 px-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-sky-400" />
-                    Widget Preview ({timeOfDay === 'any' ? 'Daily' : timeOfDay})
-                  </span>
-                  <button
-                    onClick={() => setWidgetFlip(f => !f)}
-                    className="text-xs font-medium text-sky-400 hover:text-sky-300 transition"
-                  >
-                    {widgetFlip ? 'Show Arabic' : 'Flip to Meaning'}
-                  </button>
-                </div>
-
+              <section aria-label="Daily Zikr Card">
                 <div
                   onClick={() => setActiveZikrModal(currentWidgetZikr)}
                   className="cursor-pointer rounded-2xl bg-slate-900 text-slate-100 p-4 border border-slate-800 hover:border-blue-400/40 transition"
@@ -483,22 +476,20 @@ export default function App() {
               </div>
             </section>
 
-            {/* Categories Horizontal Scroll */}
+            {/* Modern Minimal Categories */}
             <section className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
               {allCategories.map(cat => {
-                const Icon = ICON_MAP[cat.icon] || BookOpen;
                 const active = selectedCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition border ${
+                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border ${
                       active
-                        ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-sky-500/40'
+                        ? 'bg-blue-500/15 text-blue-400 border-blue-400/50'
+                        : 'bg-transparent text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
                     {cat.name}
                   </button>
                 );
