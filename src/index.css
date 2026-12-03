@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer base {
+  .font-arabic {
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+  }
+  .font-sans {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Global Light Theme overrides for all pages, cards, modals, and nav */
+.theme-light {
+  background-color: #f5f5f4;
+  color: #0f172a;
+}
+.theme-light .bg-slate-950,
+.theme-light .bg-slate-950\/90,
+.theme-light .bg-slate-950\/95 {
+  background-color: #f5f5f4 !important;
+}
+.theme-light .bg-slate-900,
+.theme-light .bg-slate-900\/90 {
+  background-color: #ffffff !important;
+}
+.theme-light .bg-slate-800,
+.theme-light .bg-slate-800\/80 {
+  background-color: #f1f5f9 !important;
+}
+.theme-light .border-slate-800,
+.theme-light .border-slate-800\/80,
+.theme-light .border-slate-700 {
+  border-color: #e2e8f0 !important;
+}
+.theme-light .text-slate-50,
+.theme-light .text-slate-100,
+.theme-light .text-slate-200 {
+  color: #0f172a !important;
+}
+.theme-light .text-slate-300 {
+  color: #334155 !important;
+}
+.theme-light .text-slate-400 {
+  color: #64748b !important;
+}
+.theme-light .text-slate-500 {
+  color: #64748b !important;
+}
+.theme-light .text-sky-300,
+.theme-light .text-sky-400,
+.theme-light .text-blue-300,
+.theme-light .text-blue-400 {
+  color: #2563eb !important;
+}

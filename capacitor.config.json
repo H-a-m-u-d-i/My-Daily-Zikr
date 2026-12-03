@@ -1,0 +1,6 @@
+{
+  "appId": "com.dailyzikr.app",
+  "appName": "Daily Zikr",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
