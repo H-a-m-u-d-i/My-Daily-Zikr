@@ -34,7 +34,7 @@ jobs:
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Install Native Home Screen Widget
+      - name: Install Native Home Screen Widget & Gradle Fix
         run: |
           mkdir -p android/app/src/main/java/com/dailyzikr/app
           mkdir -p android/app/src/main/res/layout
@@ -42,34 +42,7 @@ jobs:
           cp android-widget/DailyZikrWidgetProvider.java android/app/src/main/java/com/dailyzikr/app/
           cp android-widget/daily_zikr_widget.xml android/app/src/main/res/layout/
           cp android-widget/daily_zikr_widget_info.xml android/app/src/main/res/xml/
-          python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r") as f:
-              xml = f.read()
-          receiver = """        <receiver android:name=".DailyZikrWidgetProvider" android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/daily_zikr_widget_info" />
-        </receiver>
-    </application>"""
-          if "DailyZikrWidgetProvider" not in xml:
-              xml = xml.replace("    </application>", receiver)
-          with open(path, "w") as f:
-              f.write(xml)
-          '
-
-      - name: Fix Kotlin stdlib duplicate class in Gradle
-        run: |
-          cat << 'EOF' >> android/app/build.gradle
-          configurations.all {
-              resolutionStrategy {
-                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
-                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-              }
-          }
-          EOF
+          python3 scripts/patch-android.py
 
       - name: Build Debug APK
         working-directory: android
