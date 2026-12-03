@@ -94,11 +94,36 @@ export default function App() {
     localStorage.setItem('daily_zikr_saved_hadiths', JSON.stringify(savedHadiths));
   }, [savedHadiths]);
 
-  // Lock background scroll when modal is open
+  // Lock background scroll when modal is open + handle Android/browser back button
   useEffect(() => {
     document.body.style.overflow = activeZikrModal ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [activeZikrModal]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (activeZikrModal) {
+        setActiveZikrModal(null);
+      } else if (activeTab !== 'zikr') {
+        setActiveTab('zikr');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [activeZikrModal, activeTab]);
+
+  const openZikrModal = (item) => {
+    window.history.pushState({ modal: true }, '');
+    setActiveZikrModal(item);
+  };
+
+  const switchTab = (tabId) => {
+    if (tabId !== activeTab) {
+      window.history.pushState({ tab: tabId }, '');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setActiveTab(tabId);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -272,26 +297,45 @@ export default function App() {
           />
         ) : activeTab === 'hifz' ? (
           /* Dedicated Hifz Management Section */
-          <div className="space-y-5">
+          <div className="space-y-6">
             <div className="px-1">
-              <h2 className="text-lg font-bold text-slate-100">Hifz Management</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-lg font-bold">Hifz Management</h2>
+              <p className="text-xs text-slate-400 mt-0.5">
                 Track your memorization progress and review items you are learning
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-center">
-                <div className="text-2xl font-bold text-sky-400">{memorizedCount}</div>
-                <div className="text-xs text-slate-400 mt-1">Memorized</div>
+            {/* Clean Progress Summary Card */}
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-400">Overall Mastery</span>
+                <span className="font-semibold text-blue-400">
+                  {allAzkar.length > 0 ? Math.round((memorizedCount / allAzkar.length) * 100) : 0}%
+                </span>
               </div>
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-center">
-                <div className="text-2xl font-bold text-amber-400">{learningCount}</div>
-                <div className="text-xs text-slate-400 mt-1">Learning</div>
+              <div className="h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                <div
+                  className="bg-blue-500 transition-all"
+                  style={{ width: `${allAzkar.length > 0 ? (memorizedCount / allAzkar.length) * 100 : 0}%` }}
+                />
+                <div
+                  className="bg-amber-400/80 transition-all"
+                  style={{ width: `${allAzkar.length > 0 ? (learningCount / allAzkar.length) * 100 : 0}%` }}
+                />
               </div>
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-center">
-                <div className="text-2xl font-bold text-slate-200">{allAzkar.length}</div>
-                <div className="text-xs text-slate-400 mt-1">Total Pool</div>
+              <div className="grid grid-cols-3 gap-3 pt-1 text-center">
+                <div>
+                  <div className="text-xl font-bold text-blue-400">{memorizedCount}</div>
+                  <div className="text-[11px] text-slate-400">Memorized</div>
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-amber-400">{learningCount}</div>
+                  <div className="text-[11px] text-slate-400">Learning</div>
+                </div>
+                <div>
+                  <div className="text-xl font-bold text-slate-200">{allAzkar.length}</div>
+                  <div className="text-[11px] text-slate-400">Total Pool</div>
+                </div>
               </div>
             </div>
 
@@ -304,10 +348,10 @@ export default function App() {
                 <button
                   key={tab.id}
                   onClick={() => setHifzFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
                     hifzFilter === tab.id
-                      ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
-                      : 'bg-slate-900 text-slate-300 border-slate-800'
+                      ? 'bg-blue-500/15 text-blue-400 border-blue-400/50'
+                      : 'bg-transparent text-slate-400 border-slate-800 hover:text-slate-200'
                   }`}
                 >
                   {tab.label}
@@ -324,7 +368,7 @@ export default function App() {
                 {hifzItems.map(item => (
                   <div
                     key={item.id}
-                    onClick={() => setActiveZikrModal(item)}
+                    onClick={() => openZikrModal(item)}
                     className="cursor-pointer rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 p-4 flex items-center justify-between gap-3 transition"
                   >
                     <div className="min-w-0">
@@ -368,7 +412,7 @@ export default function App() {
                 {savedHadiths.map(item => (
                   <div
                     key={item.id}
-                    onClick={() => setActiveZikrModal(item)}
+                    onClick={() => openZikrModal(item)}
                     className="cursor-pointer rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 p-4 space-y-2 transition"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -411,7 +455,7 @@ export default function App() {
             {currentWidgetZikr && (
               <section aria-label="Daily Zikr Card">
                 <div
-                  onClick={() => setActiveZikrModal(currentWidgetZikr)}
+                  onClick={() => openZikrModal(currentWidgetZikr)}
                   className="cursor-pointer rounded-2xl bg-slate-900 text-slate-100 p-4 border border-slate-800 hover:border-blue-400/40 transition"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -513,7 +557,7 @@ export default function App() {
                 return (
                   <div
                     key={item.id}
-                    onClick={() => setActiveZikrModal(item)}
+                    onClick={() => openZikrModal(item)}
                     className="cursor-pointer rounded-2xl bg-slate-900 p-4 border border-slate-800 hover:border-slate-700 transition space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -711,10 +755,7 @@ export default function App() {
             return (
               <button
                 key={tab.id}
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'instant' });
-                  setActiveTab(tab.id);
-                }}
+                onClick={() => switchTab(tab.id)}
                 className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition ${
                   active
                     ? 'text-sky-400 bg-slate-900 font-semibold'

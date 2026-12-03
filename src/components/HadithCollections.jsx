@@ -23,7 +23,24 @@ export default function HadithCollections({ savedHadiths = [], onToggleSaveHadit
     return () => { document.body.style.overflow = ''; };
   }, [activeHadith]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      if (activeHadith) {
+        setActiveHadith(null);
+      } else if (selectedSection) {
+        setSelectedSection(null);
+        setHadiths([]);
+      } else if (selectedBook) {
+        setSelectedBook(null);
+        setSections([]);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [activeHadith, selectedSection, selectedBook]);
+
   const handleSelectBook = async (book) => {
+    window.history.pushState({ book: book.id }, '');
     window.scrollTo({ top: 0, behavior: 'instant' });
     setSelectedBook(book);
     setSelectedSection(null);
@@ -42,6 +59,7 @@ export default function HadithCollections({ savedHadiths = [], onToggleSaveHadit
   };
 
   const handleSelectSection = async (section) => {
+    window.history.pushState({ section: section.id }, '');
     window.scrollTo({ top: 0, behavior: 'instant' });
     setSelectedSection(section);
     setFilterText('');
@@ -244,7 +262,10 @@ export default function HadithCollections({ savedHadiths = [], onToggleSaveHadit
             return (
               <div
                 key={h.hadithnumber}
-                onClick={() => setActiveHadith({ ...h, primaryGrade, saveId })}
+                onClick={() => {
+                  window.history.pushState({ hadith: h.hadithnumber }, '');
+                  setActiveHadith({ ...h, primaryGrade, saveId });
+                }}
                 className="cursor-pointer rounded-2xl bg-slate-900 p-4 border border-slate-800 hover:border-sky-500/50 transition space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
